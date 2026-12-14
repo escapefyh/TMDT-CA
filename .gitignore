@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+*.npz
+*.npy
+*.csv
+*.xlsx
+*.log
