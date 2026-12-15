@@ -1,7 +1,6 @@
 """CatBoost/XGBoost training, logit fusion and prior-adjusted RNA scoring."""
 import numpy as np
 from catboost import CatBoostClassifier
-from scipy.optimize import minimize_scalar
 from sklearn.model_selection import StratifiedShuffleSplit
 from sklearn.metrics import average_precision_score
 from xgboost import XGBClassifier
@@ -14,14 +13,6 @@ def sigmoid(x):
     x = np.clip(x, -40.0, 40.0)
     return 1.0 / (1.0 + np.exp(-x))
 
-def fit_temperature(y_va, z_va):
-    y_va = np.asarray(y_va, dtype=float)
-    z_va = np.asarray(z_va, dtype=float)
-    def nll(T):
-        p = np.clip(sigmoid(z_va / T), 1e-7, 1.0 - 1e-7)
-        return -float(np.mean(y_va * np.log(p) + (1.0 - y_va) * np.log(1.0 - p)))
-    res = minimize_scalar(nll, bounds=(0.15, 6.0), method="bounded")
-    return float(res.x)
 
 def find_val_balanced_f1_threshold(y_va, s_va):
     y_va = np.asarray(y_va, dtype=int)
@@ -94,15 +85,11 @@ class DualTree:
         shift = np.log(self.prior_ / (1 - self.prior_))
         return sigmoid(self.fused_logit(x) - shift)
 
-    def calibrate(self, x_validation, y_validation):
+    def fit_threshold(self, x_validation, y_validation):
         if set(np.unique(y_validation)) != {0, 1}:
             raise ValueError("validation labels must contain both 0 and 1")
-        self.temperature_ = fit_temperature(y_validation, self.fused_logit(x_validation))
         self.threshold_ = find_val_balanced_f1_threshold(y_validation, self.score(x_validation))
         return self
-
-    def calibrated_probability(self, x):
-        return sigmoid(self.fused_logit(x) / self.temperature_)
 
     def classify(self, x):
         return (self.score(x) >= self.threshold_).astype(int)

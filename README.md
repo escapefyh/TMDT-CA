@@ -1,4 +1,4 @@
-# TMDT-CA
+# TMDT
 
 本文稿的核心算法代码从按 RNA 类型对齐的多模态特征出发。三类 RNA 分别建模。输入保持自然训练类别比例，0 表示未标注关联。
 
@@ -11,7 +11,7 @@ python -m pip install -r requirements.txt
 python run.py local_features.npz local_scores.npz --kind circ
 ```
 
-输入 NPZ 包含二维训练矩阵 `x_train`、二元标签 `y_train` 及同列顺序的待评分矩阵 `x_test`。若同时提供独立验证矩阵 `x_validation` 与标签 `y_validation`，还会输出温度校准概率和均衡阈值分类。NPZ 的 `score` 按输入测试矩阵的行顺序保存每条 RNA 的评分 S。
+输入 NPZ 包含二维训练矩阵 `x_train`、二元标签 `y_train` 及同列顺序的待评分矩阵 `x_test`。若同时提供验证矩阵 `x_validation` 与标签 `y_validation`，还会输出均衡期望 F1 阈值下的二分类结果。NPZ 的 `score` 按输入测试矩阵的行顺序保存每条 RNA 的评分 S。
 
 ## 特征接口
 

@@ -25,8 +25,7 @@ def main():
         x_test = data["x_test"]
         result = {"score": model.score(x_test)}
         if {"x_validation", "y_validation"} <= set(data.files):
-            model.calibrate(data["x_validation"], data["y_validation"])
-            result["probability"] = model.calibrated_probability(x_test)
+            model.fit_threshold(data["x_validation"], data["y_validation"])
             result["label"] = model.classify(x_test)
     np.savez_compressed(args.output, **result)
 
